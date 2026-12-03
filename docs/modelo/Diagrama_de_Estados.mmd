@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> Enviado : enviar
+
+    Enviado --> ExtraindoTexto : iniciar_extracao
+    ExtraindoTexto --> Fragmentando : texto_extraido
+    Fragmentando --> GerandoEmbeddings : trechos_gerados
+    GerandoEmbeddings --> Disponivel : embeddings_gerados
+
+    ExtraindoTexto --> Falha : falhar [sem texto ou PDF ilegível]
+    Fragmentando --> Falha : falhar
+    GerandoEmbeddings --> Falha : falhar
+
+    Falha --> Enviado : reprocessar [tentativas < 3]
+
+    Disponivel --> [*] : remover
+    Falha --> [*] : remover
