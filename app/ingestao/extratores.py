@@ -20,21 +20,35 @@ class Extrator(Protocol):
 
 
 class ExtratorPDF:
-    # TODO 3 — devolver o texto de todas as páginas do PDF (pypdf: PdfReader).
-    # Por quê: é daqui que sai o texto que o assistente vai consultar.
-    # PDF que não abre: raise ExtracaoError com o motivo (use "from erro").
-    # PDF sem texto (escaneado ou vazio): raise ExtracaoError("PDF sem texto ...").
     def extrair(self, caminho: Path) -> str:
-        raise NotImplementedError("TODO 3")
+        try:
+            leitor = PdfReader(caminho)
+            texto = "\n".join(pagina.extract_text() or "" for pagina in leitor.pages)
+        except Exception as erro:
+            raise ExtracaoError(f"Não foi possível abrir o PDF: {caminho}") from erro
+
+        if not texto.strip():
+            raise ExtracaoError("PDF sem texto aproveitável.")
+
+        return texto
 
 
 class ExtratorHTML:
     # Partes da página que não são conteúdo.
     FORA_DO_CONTEUDO = ["script", "style", "nav", "footer"]
 
-    # TODO 4 — devolver só o texto do conteúdo da página (BeautifulSoup, "html.parser").
-    # Por quê: menu, rodapé e scripts virariam trechos inúteis na busca.
-    # Remova as marcas de FORA_DO_CONTEUDO antes de pegar o texto.
-    # Página sem texto: raise ExtracaoError.
     def extrair(self, caminho: Path) -> str:
-        raise NotImplementedError("TODO 4")
+        try:
+            with caminho.open(encoding="utf-8") as arquivo:
+                sopa = BeautifulSoup(arquivo, "html.parser")
+        except Exception as erro:
+            raise ExtracaoError(f"Não foi possível abrir o HTML: {caminho}") from erro
+
+        for elemento in sopa(self.FORA_DO_CONTEUDO):
+            elemento.decompose()
+
+        texto = sopa.get_text(" ", strip=True)
+        if not texto:
+            raise ExtracaoError("HTML sem texto aproveitável.")
+
+        return texto
