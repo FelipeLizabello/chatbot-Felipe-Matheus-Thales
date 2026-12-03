@@ -65,24 +65,28 @@ class Documento:
         """Motivo da última tentativa, se ela falhou."""
         return self.tentativas[-1].motivo_falha if self.tentativas else None
 
-    # TODO 1 — iniciar e avancar: as setas do caminho feliz do diagrama de estados.
-    # Por quê: a regra de "o que pode acontecer e em que ordem" fica num lugar só.
-    # iniciar: só a partir de ENVIADO; registra uma Tentativa nova e vai para EXTRAINDO_TEXTO.
-    # avancar(nova): só para a próxima etapa (use PROXIMA); ao chegar a DISPONIVEL,
-    #   a última tentativa termina com resultado "sucesso".
-    # Qualquer outra mudança: raise TransicaoInvalidaError.
     def iniciar(self) -> None:
-        raise NotImplementedError("TODO 1")
+        if self.situacao is not Situacao.ENVIADO:
+            raise TransicaoInvalidaError
+
+        self.tentativas.append(Tentativa(data_hora=datetime.now()))
+        self.situacao = Situacao.EXTRAINDO_TEXTO
 
     def avancar(self, nova: Situacao) -> None:
-        raise NotImplementedError("TODO 1")
+        if PROXIMA.get(self.situacao) is not nova:
+            raise TransicaoInvalidaError
 
-    # TODO 2 — falhar: a seta de qualquer etapa de processamento para FALHA.
-    # Por quê: o Curador precisa ver por que um documento não ficou disponível.
-    # Só de uma etapa EM_PROCESSAMENTO; vai para FALHA e a última tentativa fica
-    # com resultado "falha" e o motivo. Fora disso: raise TransicaoInvalidaError.
+        self.situacao = nova
+        if nova is Situacao.DISPONIVEL:
+            self.tentativas[-1].resultado = "sucesso"
+
     def falhar(self, motivo: str) -> None:
-        raise NotImplementedError("TODO 2")
+        if self.situacao not in EM_PROCESSAMENTO:
+            raise TransicaoInvalidaError
+
+        self.situacao = Situacao.FALHA
+        self.tentativas[-1].resultado = "falha"
+        self.tentativas[-1].motivo_falha = motivo
 
     # AULA 7 — não mexa hoje. A guarda [tentativas < 3] e a seta reprocessar.
     def pode_reprocessar(self) -> bool:
