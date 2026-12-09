@@ -90,7 +90,11 @@ class Documento:
 
     # AULA 7 — não mexa hoje. A guarda [tentativas < 3] e a seta reprocessar.
     def pode_reprocessar(self) -> bool:
-        raise NotImplementedError("aula 7")
+        return self.situacao is Situacao.FALHA and len(self.tentativas) < LIMITE_DE_TENTATIVAS
 
     def reenviar(self) -> None:
-        raise NotImplementedError("aula 7")
+        if not self.pode_reprocessar():
+            raise TransicaoInvalidaError
+
+        self.situacao = Situacao.ENVIADO
+        self.trechos.clear()
