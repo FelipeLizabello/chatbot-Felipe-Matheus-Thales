@@ -65,7 +65,18 @@ function mostrar(quem, texto, citacoes = []) {
 // Chame POST /sessoes com fetch, guarde o id em sessaoId e mostre a saudação com mostrar("chatbot", ...).
 // Se a resposta não vier com status 201, mostre um aviso de erro.
 async function iniciar() {
-  mostrar("chatbot", "A tela ainda não conversa: faltam os TODOs 19 e 20.");
+  try {
+    const resposta = await fetch("/sessoes", { method: "POST" });
+    if (resposta.status !== 201) {
+      mostrar("chatbot", "Não foi possível iniciar a conversa. Recarregue a página para tentar novamente.");
+      return;
+    }
+    const dados = await resposta.json();
+    sessaoId = dados.id;
+    mostrar("chatbot", dados.saudacao);
+  } catch (erro) {
+    mostrar("chatbot", "Não foi possível iniciar a conversa. Verifique sua conexão e recarregue a página.");
+  }
 }
 
 // AULA 8 — TODO 20 (Conversar pela tela): ao enviar uma pergunta (RF06, RF07).
@@ -77,7 +88,26 @@ async function iniciar() {
 // 5. status diferente de 201: mostre um aviso de erro
 async function enviar(texto) {
   mostrar("usuario", texto);
-  mostrar("chatbot", "TODO 20: a pergunta ainda não vai para a API.");
+  if (sessaoId === null) {
+    mostrar("chatbot", "Aguarde o início da conversa. Se o problema continuar, recarregue a página.");
+    return;
+  }
+  try {
+    const resposta = await fetch(`/sessoes/${sessaoId}/perguntas`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texto: texto }),
+    });
+    if (resposta.status !== 201) {
+      mostrar("chatbot", "Não foi possível enviar a pergunta. Tente novamente.");
+      return;
+    }
+    const dados = await resposta.json();
+    sessaoId = dados.sessao_id;
+    mostrar("chatbot", dados.resposta, dados.citacoes);
+  } catch (erro) {
+    mostrar("chatbot", "Não foi possível enviar a pergunta. Verifique sua conexão e tente novamente.");
+  }
 }
 
 // PRONTO: liga o formulário ao enviar() e começa a conversa ao abrir a página.
