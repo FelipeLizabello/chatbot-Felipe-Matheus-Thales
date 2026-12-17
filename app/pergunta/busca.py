@@ -13,7 +13,11 @@ from app.pergunta.modelo import TrechoEncontrado
 # Palavras que aparecem em quase toda pergunta e não ajudam a achar o trecho.
 # DECISÃO DO GRUPO: quais palavras ficam aqui? Justifique com um teste em tests/grupo/.
 PALAVRAS_IGNORADAS = {
-    "a", "an", "the", "of", "and", "or", "to", "in", "on", "at", "by", "for",
+    # português
+    "a", "o", "as", "os", "um", "uma", "de", "da", "do", "das", "dos",
+    "e", "é", "em", "no", "na", "nos", "nas", "que", "para", "por", "com",
+    # inglês (os documentos do projeto estão em inglês)
+    "an", "the", "of", "and", "or", "to", "in", "on", "at", "by", "for",
     "with", "from", "as", "is", "are", "was", "were", "be", "been", "it", "its",
     "he", "his", "him", "she", "her", "they", "them", "their", "that", "this",
     "which", "who", "what", "when", "where", "how", "do", "does", "did",
